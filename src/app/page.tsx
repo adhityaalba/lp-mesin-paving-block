@@ -25,7 +25,7 @@ export default async function Home() {
   if (!featured) throw new Error("Featured product RH1E15 is missing");
   return (
     <>
-      <Hero machine={{ image: featured.image, imageAlt: featured.imageAlt }} />
+      <Hero machine={{ image: "/media/mesin/rh1e15-cutout.png", imageAlt: featured.imageAlt }} />
       <Stats />
       <Bento />
       <MachinesHz machines={machines} />
