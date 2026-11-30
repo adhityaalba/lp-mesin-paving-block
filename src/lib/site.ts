@@ -17,6 +17,8 @@ export const site = {
   },
   mapsQuery: "Plososari Padangan No.9 Puri Mojokerto",
   founded: 2023,
+  // GA4 stream "mesinpavingblock.id" (Admin → Aliran data). ID publik, bukan rahasia.
+  gaId: "G-0RCFJQ9DC1",
   copyrightYear: 2026,
 } as const;
 
