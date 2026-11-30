@@ -6,6 +6,23 @@ import { faqs, nav, site, trustPoints } from "@/lib/site";
 // Dibangun dari data yang sama dengan sitemap agar selalu sinkron dengan Neon.
 
 const oneLine = (s: string) => s.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+const noEndPunct = (s: string) => s.replace(/[.;,:\s]+$/, "");
+
+// Ringkasan artikel lama (WordPress) sering mengulang judul dan terpotong di tengah kata.
+// Buang judul di depan, lalu potong di akhir kalimat atau kata terakhir yang utuh.
+function cleanExcerpt(excerpt: string, title: string) {
+  let s = oneLine(excerpt);
+  const t = oneLine(title);
+  if (t && s.toLowerCase().startsWith(t.toLowerCase())) {
+    const rest = s.slice(t.length).trim();
+    if (/^\p{L}/u.test(rest)) s = rest; // hanya bila judul utuh, bukan potongan heading yang lebih panjang
+  }
+  if (!s || /[.!?]$/.test(s)) return s;
+  const lastSentence = Math.max(s.lastIndexOf(". "), s.lastIndexOf("! "), s.lastIndexOf("? "));
+  if (lastSentence >= s.length * 0.6) return s.slice(0, lastSentence + 1);
+  const lastSpace = s.lastIndexOf(" ");
+  return `${noEndPunct(lastSpace > 0 ? s.slice(0, lastSpace) : s)}…`;
+}
 
 export async function GET() {
   const [machines, posts] = await Promise.all([getMachines(), getPosts()]);
@@ -26,10 +43,9 @@ export async function GET() {
     "",
     ...machines.map((m) => {
       const h = m.highlight;
-      const detail = [oneLine(m.summary), `Kuat tekan ${h.strength}`, `${h.output} per cetak`, `siklus ${h.cycle}`, `daya ${h.power}`, `cocok untuk ${oneLine(m.idealFor)}`]
-        .filter(Boolean)
-        .join("; ");
-      return `- [${m.code} ${m.nickname}](${url(`/mesin/${m.slug}/`)}): ${detail}`;
+      const strength = h.strength === "SNI" ? "standar SNI" : `kuat tekan hingga ${h.strength}`;
+      const specs = [strength, `${h.output} per cetak`, `siklus ${h.cycle}`, `daya ${h.power}`, `cocok untuk ${oneLine(m.idealFor)}`];
+      return `- [${m.code} ${m.nickname}](${url(`/mesin/${m.slug}/`)}): ${noEndPunct(oneLine(m.summary))}. Spesifikasi: ${specs.join("; ")}.`;
     }),
     "",
     "## Halaman utama",
@@ -42,7 +58,10 @@ export async function GET() {
     ...faqs.flatMap((f) => [`### ${f.q}`, "", f.a, ""]),
     "## Optional",
     "",
-    ...posts.map((p) => `- [${oneLine(p.title)}](${url(`/${p.slug}/`)})${p.excerpt ? `: ${oneLine(p.excerpt)}` : ""}`),
+    ...posts.map((p) => {
+      const excerpt = cleanExcerpt(p.excerpt, p.title);
+      return `- [${oneLine(p.title)}](${url(`/${p.slug}/`)})${excerpt ? `: ${excerpt}` : ""}`;
+    }),
     "",
   ];
 
