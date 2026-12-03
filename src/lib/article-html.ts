@@ -1,9 +1,10 @@
 import sanitizeHtml from "sanitize-html";
 import { publicFileSchema, publicFileUrl } from "./content-schema.ts";
+import { removeUnrelatedArticleLinks } from "./unrelated-article-links.ts";
 
 /** Both storage and rendering use the same allowlist; inline images stay in public/. */
 export function articleHtml(html: string, mode: "storage" | "display" = "display") {
-  return sanitizeHtml(html, {
+  return sanitizeHtml(removeUnrelatedArticleLinks(html).html, {
     allowedTags: ["p", "h2", "h3", "h4", "ul", "ol", "li", "strong", "b", "em", "i", "a",
       "table", "thead", "tbody", "tr", "td", "th", "blockquote", "br", "hr", "img"],
     allowedAttributes: {
