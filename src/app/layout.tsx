@@ -1,6 +1,7 @@
 import { getMachines } from "@/lib/machines";
 import type { Metadata, Viewport } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
+import { Analytics } from "@vercel/analytics/next";
 import localFont from "next/font/local";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
@@ -85,6 +86,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <Footer machines={machines} />
         <FloatingWA machines={machines} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
+        <Analytics />
       </body>
       {process.env.NODE_ENV === "production" && <GoogleAnalytics gaId={site.gaId} />}
     </html>
