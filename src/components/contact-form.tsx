@@ -4,6 +4,7 @@ import { useId, useState, type FormEvent } from "react";
 import { ArrowUR } from "@/components/ui/icons";
 import type { MachineLink } from "@/lib/content-schema";
 import { waLink } from "@/lib/site";
+import { trackWhatsAppClick } from "@/lib/whatsapp-analytics";
 
 /** No backend: composes a WhatsApp message from the form. */
 export function ContactForm({ machines, defaultMachine = "" }: { machines: MachineLink[]; defaultMachine?: string }) {
@@ -28,6 +29,7 @@ export function ContactForm({ machines, defaultMachine = "" }: { machines: Machi
     ]
       .filter(Boolean)
       .join(" ");
+    trackWhatsAppClick("form");
     window.open(waLink(msg), "_blank", "noopener,noreferrer");
   }
 

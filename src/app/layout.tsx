@@ -6,6 +6,7 @@ import localFont from "next/font/local";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { FloatingWA } from "@/components/layout/floating-wa";
+import { WhatsAppClickTracker } from "@/components/whatsapp-click-tracker";
 import { SmoothScroll } from "@/components/providers/smooth-scroll";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -85,6 +86,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <main id="konten">{children}</main>
         <Footer machines={machines} />
         <FloatingWA machines={machines} />
+        <WhatsAppClickTracker />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
         <Analytics />
       </body>
