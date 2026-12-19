@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { Analytics } from "@vercel/analytics/next";
 import localFont from "next/font/local";
+import Script from "next/script";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { FloatingWA } from "@/components/layout/floating-wa";
@@ -74,6 +75,17 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const machines = (await getMachines()).map(({ slug, code, nickname }) => ({ slug, code, nickname }));
   return (
     <html lang="id" className={general.variable}>
+      <head>
+        {process.env.NODE_ENV === "production" && (
+          <Script id="microsoft-clarity" strategy="beforeInteractive">
+            {`(function(c,l,a,r,i,t,y){
+              c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+              t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i+"?ref=bwt";
+              y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+            })(window, document, "clarity", "script", "zveusq6kmp");`}
+          </Script>
+        )}
+      </head>
       <body>
         <a
           href="#konten"
